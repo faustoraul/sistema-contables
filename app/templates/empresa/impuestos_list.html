@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Impuestos — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Impuestos</h1>
+  <a href="{{ url_for('empresa.impuesto_nuevo') }}" class="btn btn-sm btn-primary">Nuevo</a>
+</div>
+<div class="table-responsive">
+  <table class="table table-dark table-striped align-middle">
+    <thead><tr><th>Código</th><th>Nombre</th><th class="text-end">Tasa</th><th>Vigencia</th><th>Activo</th><th></th></tr></thead>
+    <tbody>
+    {% for imp in impuestos %}
+      <tr>
+        <td>{{ imp.codigo }}</td>
+        <td>{{ imp.nombre }}</td>
+        <td class="text-end">{{ '%.2f'|format(imp.tasa.to_decimal() * 100) }} %</td>
+        <td class="small text-secondary">{{ imp.vigencia_desde.strftime('%Y-%m-%d') }}{% if imp.vigencia_hasta %} → {{ imp.vigencia_hasta.strftime('%Y-%m-%d') }}{% endif %}</td>
+        <td>{{ 'Sí' if imp.activo else 'No' }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('empresa.impuesto_editar', id=imp._id) }}" class="btn btn-sm btn-outline-light">Editar</a>
+          <form method="post" action="{{ url_for('empresa.impuesto_toggle', id=imp._id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-secondary">{{ 'Desactivar' if imp.activo else 'Activar' }}</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-secondary">Sin impuestos registrados.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

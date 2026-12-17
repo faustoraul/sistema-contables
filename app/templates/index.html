@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio — Sistema Contable{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-black rounded-3 border border-secondary">
+    <div class="container-fluid py-3">
+        <h1 class="display-6 fw-bold">Sistema Contable</h1>
+        <p class="col-md-8 fs-5 text-secondary">
+            Aplicación modular para contabilidad, facturación, POS e inventario.
+            Esta es la Fase 1: el entorno está preparado y la fábrica de Flask responde.
+        </p>
+        <span class="badge bg-success">FASE 1 — Entorno listo</span>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card bg-black border-secondary h-100">
+            <div class="card-body">
+                <h5 class="card-title">Contabilidad</h5>
+                <p class="card-text text-secondary">Catálogo, asientos, diario y mayor.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-black border-secondary h-100">
+            <div class="card-body">
+                <h5 class="card-title">POS</h5>
+                <p class="card-text text-secondary">Ventas rápidas con caja y turnos.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-black border-secondary h-100">
+            <div class="card-body">
+                <h5 class="card-title">Inventario</h5>
+                <p class="card-text text-secondary">Productos, kardex y costo promedio.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

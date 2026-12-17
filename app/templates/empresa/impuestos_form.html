@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Nuevo impuesto' if es_nuevo else 'Editar impuesto' }} — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ 'Nuevo impuesto' if es_nuevo else 'Editar impuesto' }}</h1>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-md-3">
+      {{ form.codigo.label(class="form-label") }}
+      {{ form.codigo(class="form-control", readonly=not es_nuevo) }}
+      {% for e in form.codigo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-5">
+      {{ form.nombre.label(class="form-label") }}
+      {{ form.nombre(class="form-control") }}
+      {% for e in form.nombre.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-4">
+      {{ form.tasa.label(class="form-label") }}
+      {{ form.tasa(class="form-control") }}
+      {% for e in form.tasa.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      <p class="form-text text-secondary">Ejemplo: 0.18 para 18 %.</p>
+    </div>
+  </div>
+  <div class="mt-3">{{ form.submit(class="btn btn-primary") }}</div>
+</form>
+{% endblock %}

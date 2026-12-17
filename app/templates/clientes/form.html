@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Nuevo cliente' if modo == 'crear' else 'Editar cliente' }} — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">{{ 'Nuevo cliente' if modo == 'crear' else 'Editar cliente' }}</h1>
+  <a href="{{ url_for('clientes.list_') }}" class="btn btn-sm btn-outline-light">Volver</a>
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-md-8">
+      {{ form.nombre.label(class="form-label") }}
+      {{ form.nombre(class="form-control") }}
+      {% for e in form.nombre.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-4">
+      {{ form.identificacion.label(class="form-label") }}
+      {{ form.identificacion(class="form-control") }}
+      {% for e in form.identificacion.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="col-md-4">
+      {{ form.telefono.label(class="form-label") }}
+      {{ form.telefono(class="form-control") }}
+      {% for e in form.telefono.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-8">
+      {{ form.email.label(class="form-label") }}
+      {{ form.email(class="form-control") }}
+      {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="col-12">
+      {{ form.direccion.label(class="form-label") }}
+      {{ form.direccion(class="form-control") }}
+      {% for e in form.direccion.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="col-md-6">
+      {{ form.limite_credito.label(class="form-label") }}
+      <div class="input-group">
+        <span class="input-group-text">RD$</span>
+        {{ form.limite_credito(class="form-control text-end", step="0.01") }}
+      </div>
+      {% for e in form.limite_credito.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    
+    <div class="col-md-6">
+      {{ form.dias_credito.label(class="form-label") }}
+      <div class="input-group">
+        {{ form.dias_credito(class="form-control text-end") }}
+        <span class="input-group-text">días</span>
+      </div>
+      {% for e in form.dias_credito.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="mt-4">
+    {{ form.submit(class="btn btn-primary") }}
+    <a href="{{ url_for('clientes.list_') }}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

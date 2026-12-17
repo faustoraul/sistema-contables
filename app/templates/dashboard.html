@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Panel de Control</h1>
+
+<!-- KPIs principales -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card bg-black border-success h-100">
+      <div class="card-body">
+        <h6 class="text-secondary mb-1">Ventas del Mes</h6>
+        <h4 class="mb-0 text-success">RD$ {{ data.total_ventas_mes | money }}</h4>
+        <small class="text-secondary">{{ data.num_facturas_mes }} facturas</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-black border-info h-100">
+      <div class="card-body">
+        <h6 class="text-secondary mb-1">Compras del Mes</h6>
+        <h4 class="mb-0 text-info">RD$ {{ data.total_compras_mes | money }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-black border-warning h-100">
+      <div class="card-body">
+        <h6 class="text-secondary mb-1">Gastos del Mes</h6>
+        <h4 class="mb-0 text-warning">RD$ {{ data.total_gastos_mes | money }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-black border-primary h-100">
+      <div class="card-body">
+        <h6 class="text-secondary mb-1">Utilidad Estimada</h6>
+        <h4 class="mb-0 {% if data.utilidad_estimada >= 0 %}text-success{% else %}text-danger{% endif %}">
+          RD$ {{ data.utilidad_estimada | money }}
+        </h4>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tesorería y Carteras -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-body">
+        <h6 class="text-secondary mb-1">Caja</h6>
+        <h5 class="mb-0">RD$ {{ data.saldo_caja | money }}</h5>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-body">
+        <h6 class="text-secondary mb-1">Banco</h6>
+        <h5 class="mb-0">RD$ {{ data.saldo_banco | money }}</h5>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-body">
+        <h6 class="text-secondary mb-1">Cuentas por Cobrar</h6>
+        <h5 class="mb-0 text-info">RD$ {{ data.saldo_cxc | money }}</h5>
+        {% if data.num_cxc_vencidas > 0 %}
+        <small class="text-danger">{{ data.num_cxc_vencidas }} vencidas: RD$ {{ data.total_cxc_vencida | money }}</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-body">
+        <h6 class="text-secondary mb-1">Cuentas por Pagar</h6>
+        <h5 class="mb-0 text-warning">RD$ {{ data.saldo_cxp | money }}</h5>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Gráfico y stock bajo -->
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-header bg-transparent border-secondary">
+        <h5 class="mb-0">Ventas de los últimos 6 meses</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="graficoVentas" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-header bg-transparent border-secondary">
+        <h5 class="mb-0">⚠️ Stock Bajo</h5>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for p in data.productos_bajo_stock %}
+        <li class="list-group-item bg-black text-light border-secondary d-flex justify-content-between">
+          <span>{{ p.nombre }} <small class="text-secondary">({{ p.sku }})</small></span>
+          <span class="badge bg-danger">{{ '%.2f'|format(p.existencia.to_decimal()) }}</span>
+        </li>
+        {% else %}
+        <li class="list-group-item bg-black text-secondary border-secondary">Sin alertas de stock.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Últimas operaciones -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-header bg-transparent border-secondary">
+        <h5 class="mb-0">Últimas Facturas</h5>
+      </div>
+      <table class="table table-dark table-sm mb-0">
+        <thead><tr><th>Número</th><th>Cliente</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        {% for f in data.ultimas_facturas %}
+          <tr>
+            <td><a href="{{ url_for('facturas.detalle', id=f._id) }}" class="link-light"><code>{{ f.numero }}</code></a></td>
+            <td>{{ f.cliente_nombre }}</td>
+            <td class="text-end">RD$ {{ f.total.to_decimal() | money }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="text-center text-secondary">Sin facturas.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-header bg-transparent border-secondary">
+        <h5 class="mb-0">Últimas Compras</h5>
+      </div>
+      <table class="table table-dark table-sm mb-0">
+        <thead><tr><th>Número</th><th>Proveedor</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        {% for c in data.ultimas_compras %}
+          <tr>
+            <td><a href="{{ url_for('compras.detalle', id=c._id) }}" class="link-light"><code>{{ c.numero }}</code></a></td>
+            <td>{{ c.proveedor_nombre }}</td>
+            <td class="text-end">RD$ {{ c.total.to_decimal() | money }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="text-center text-secondary">Sin compras.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('graficoVentas').getContext('2d');
+    const labels = {{ data.ventas_por_mes | map(attribute='mes') | list | tojson }};
+    const valores = {{ data.ventas_por_mes | map(attribute='total') | list | tojson }};
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Ventas (RD$)',
+                data: valores,
+                backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                borderColor: 'rgba(25, 135, 84, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#ccc' } },
+                x: { ticks: { color: '#ccc' } }
+            },
+            plugins: { legend: { labels: { color: '#ccc' } } }
+        }
+    });
+});
+</script>
+{% endblock %}

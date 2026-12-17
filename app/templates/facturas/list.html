@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Facturación — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Facturas</h1>
+  <a href="{{ url_for('facturas.nueva') }}" class="btn btn-sm btn-primary">Nueva factura</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select name="estado" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="todas" {% if filtros.estado == 'todas' %}selected{% endif %}>Todas</option>
+      <option value="borrador" {% if filtros.estado == 'borrador' %}selected{% endif %}>Borradores</option>
+      <option value="confirmada" {% if filtros.estado == 'confirmada' %}selected{% endif %}>Confirmadas</option>
+      <option value="anulada" {% if filtros.estado == 'anulada' %}selected{% endif %}>Anuladas</option>
+    </select>
+  </div>
+</form>
+
+<table class="table table-dark table-striped align-middle small">
+  <thead>
+    <tr>
+      <th>Número</th>
+      <th>Fecha</th>
+      <th>Cliente</th>
+      <th class="text-end">Total</th>
+      <th>Estado</th>
+      <th class="text-end"></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for f in facturas %}
+    <tr>
+      <td><code>{{ f.numero }}</code></td>
+      <td>{{ f.fecha.strftime('%Y-%m-%d') }}</td>
+      <td>{{ clientes.get(f.cliente_id, '—') }}</td>
+      <td class="text-end">RD$ {{ '%.2f'|format(f.total.to_decimal()) }}</td>
+      <td>
+        {% if f.estado == 'borrador' %}<span class="badge bg-warning text-dark">Borrador</span>
+        {% elif f.estado == 'confirmada' %}<span class="badge bg-success">Confirmada</span>
+        {% else %}<span class="badge bg-danger">Anulada</span>{% endif %}
+      </td>
+      <td class="text-end">
+        <a href="{{ url_for('facturas.detalle', id=f._id) }}" class="btn btn-sm btn-outline-light">Ver</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-secondary">No hay facturas registradas.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Auditoría — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Registro de Auditoría</h1>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-2">
+    <select name="modulo" class="form-select form-select-sm">
+      <option value="">— Módulo —</option>
+      {% for m in ['auth','usuarios','empresa','contabilidad','clientes','proveedores','inventario','facturacion','compras','cobros','pagos','caja','pos','reportes'] %}
+      <option value="{{ m }}" {% if filtros.modulo == m %}selected{% endif %}>{{ m|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="accion" class="form-select form-select-sm">
+      <option value="">— Acción —</option>
+      {% for a in ['login','logout','crear','editar','eliminar','desactivar','activar','confirmar','anular','revertir','cobro','pago','ajuste','cierre_caja','apertura_caja'] %}
+      <option value="{{ a }}" {% if filtros.accion == a %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <input type="date" name="desde" class="form-control form-control-sm" value="{{ filtros.desde }}">
+  </div>
+  <div class="col-md-2">
+    <input type="date" name="hasta" class="form-control form-control-sm" value="{{ filtros.hasta }}">
+  </div>
+  <div class="col-md-2">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Buscar..." value="{{ filtros.q }}">
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-sm btn-primary w-100">Filtrar</button>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-dark table-sm small align-middle">
+    <thead>
+      <tr>
+        <th>Fecha</th><th>Usuario</th><th>Módulo</th><th>Acción</th>
+        <th>Descripción</th><th>IP</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for e in eventos %}
+      <tr>
+        <td class="text-nowrap">{{ e.fecha.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td>{{ e.usuario_username }}</td>
+        <td><span class="badge bg-secondary">{{ e.modulo }}</span></td>
+        <td><span class="badge bg-info text-dark">{{ e.accion }}</span></td>
+        <td>{{ e.descripcion }}</td>
+        <td class="text-secondary">{{ e.ip or '—' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-secondary">Sin registros de auditoría.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Períodos Contables — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Períodos Contables</h1>
+
+<table class="table table-dark table-striped align-middle small">
+  <thead>
+    <tr>
+      <th>Período</th>
+      <th>Estado</th>
+      <th>Cerrado el</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for p in periodos %}
+    <tr>
+      <td><strong>{{ p.anio }}-{{ '%02d'|format(p.mes) }}</strong></td>
+      <td>
+        {% if p.estado == 'abierto' %}<span class="badge bg-success">Abierto</span>
+        {% elif p.estado == 'cerrado' %}<span class="badge bg-warning text-dark">Cerrado</span>
+        {% else %}<span class="badge bg-danger">Bloqueado</span>{% endif %}
+      </td>
+      <td>{{ p.closed_at.strftime('%Y-%m-%d %H:%M') if p.closed_at else '—' }}</td>
+      <td>
+        {% if p.estado == 'abierto' %}
+          <form method="post" action="{{ url_for('periodos.cerrar', anio=p.anio, mes=p.mes) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-warning">Cerrar</button>
+          </form>
+        {% elif p.estado == 'cerrado' %}
+          <form method="post" action="{{ url_for('periodos.bloquear', anio=p.anio, mes=p.mes) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-danger">Bloquear</button>
+          </form>
+          <form method="post" action="{{ url_for('periodos.reabrir', anio=p.anio, mes=p.mes) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-light">Reabrir</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-center text-secondary">No hay períodos registrados.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

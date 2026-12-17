@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Nuevo asiento — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Nuevo asiento</h1>
+
+<datalist id="cuentas-datalist">
+  {% for c in cuentas %}
+    <option value="{{ c.codigo }}">{{ c.codigo }} — {{ c.nombre }}</option>
+  {% endfor %}
+</datalist>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3 mb-3">
+    <div class="col-md-2">
+      {{ form.fecha.label(class="form-label") }}{{ form.fecha(class="form-control form-control-sm") }}
+    </div>
+    <div class="col-md-6">
+      {{ form.descripcion.label(class="form-label") }}{{ form.descripcion(class="form-control form-control-sm") }}
+    </div>
+    <div class="col-md-4">
+      {{ form.referencia.label(class="form-label") }}{{ form.referencia(class="form-control form-control-sm") }}
+    </div>
+  </div>
+
+  <table class="table table-dark table-sm align-middle">
+    <thead><tr><th style="width:15%">Cuenta</th><th>Concepto</th><th style="width:15%">Debe</th><th style="width:15%">Haber</th></tr></thead>
+    <tbody>
+    {% for f in form.lineas %}
+      <tr>
+        <td>{{ f.cuenta_codigo(class="form-control form-control-sm", list="cuentas-datalist", autocomplete="off") }}</td>
+        <td>{{ f.descripcion(class="form-control form-control-sm") }}</td>
+        <td>{{ f.debe(class="form-control form-control-sm text-end", step="0.01") }}</td>
+        <td>{{ f.haber(class="form-control form-control-sm text-end", step="0.01") }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="text-secondary small">Deja en 0 las filas que no uses. El total del Debe debe coincidir con el Haber.</p>
+
+  <button class="btn btn-primary" type="submit">{{ form.submit.label.text }}</button>
+</form>
+{% endblock %}

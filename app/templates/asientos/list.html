@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Asientos — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Asientos</h1>
+  <a href="{{ url_for('asientos.nuevo') }}" class="btn btn-sm btn-primary">Nuevo asiento</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-2"><input type="date" name="desde" class="form-control form-control-sm" value="{{ filtros.desde }}"></div>
+  <div class="col-md-2"><input type="date" name="hasta" class="form-control form-control-sm" value="{{ filtros.hasta }}"></div>
+  <div class="col-md-2"><input type="text" name="cuenta" class="form-control form-control-sm" value="{{ filtros.cuenta }}" placeholder="Cuenta"></div>
+  <div class="col-md-2"><input type="text" name="referencia" class="form-control form-control-sm" value="{{ filtros.referencia }}" placeholder="Referencia"></div>
+  <div class="col-md-2">
+    <select name="estado" class="form-select form-select-sm">
+      <option value="">— Estado —</option>
+      <option value="confirmado" {% if filtros.estado == 'confirmado' %}selected{% endif %}>Confirmado</option>
+      <option value="revertido" {% if filtros.estado == 'revertido' %}selected{% endif %}>Revertido</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-sm btn-outline-light w-100">Filtrar</button></div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-dark table-striped align-middle small">
+    <thead><tr><th>Número</th><th>Fecha</th><th>Descripción</th><th>Referencia</th><th class="text-end">Debe</th><th class="text-end">Haber</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for a in asientos %}
+      <tr>
+        <td><code>{{ a.numero }}</code></td>
+        <td>{{ a.fecha.strftime('%Y-%m-%d') }}</td>
+        <td>{{ a.descripcion }}</td>
+        <td class="text-secondary">{{ a.referencia or '—' }}</td>
+        <td class="text-end">RD$ {{ '%.2f'|format(a.total_debe.to_decimal()) }}</td>
+        <td class="text-end">RD$ {{ '%.2f'|format(a.total_haber.to_decimal()) }}</td>
+        <td>
+          {% if a.estado == 'confirmado' %}<span class="badge bg-success">Confirmado</span>
+          {% else %}<span class="badge bg-secondary">Revertido</span>{% endif %}
+        </td>
+        <td class="text-end"><a href="{{ url_for('asientos.detalle', asiento_id=a._id) }}" class="btn btn-sm btn-outline-light">Ver</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-center text-secondary">Sin asientos.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

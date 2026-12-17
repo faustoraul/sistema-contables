@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Productos — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Productos</h1>
+  <div>
+    <a href="{{ url_for('categorias.list_') }}" class="btn btn-sm btn-outline-light me-2">Categorías</a>
+    <a href="{{ url_for('productos.nuevo') }}" class="btn btn-sm btn-primary">Nuevo producto</a>
+  </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input type="text" name="q" class="form-control form-control-sm" placeholder="Buscar por SKU o nombre" value="{{ filtros.q }}"></div>
+  <div class="col-md-3">
+    <select name="estado" class="form-select form-select-sm">
+      <option value="activos" {% if filtros.estado == 'activos' %}selected{% endif %}>Solo Activos</option>
+      <option value="inactivos" {% if filtros.estado == 'inactivos' %}selected{% endif %}>Solo Inactivos</option>
+      <option value="todos" {% if filtros.estado == 'todos' %}selected{% endif %}>Todos</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-sm btn-outline-light w-100">Buscar</button></div>
+</form>
+
+<table class="table table-dark table-striped align-middle small">
+  <thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th class="text-end">Precio Venta</th><th class="text-end">Costo Prom.</th><th class="text-end">Stock</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for p in productos %}
+    <tr class="{% if not p.activo %}opacity-50{% endif %} {% if p.existencia.to_decimal() <= p.minimo.to_decimal() %}table-danger{% endif %}">
+      <td><code>{{ p.sku }}</code></td>
+      <td>{{ p.nombre }}</td>
+      <td>{{ categorias.get(p.categoria_id, '—') }}</td>
+      <td class="text-end">RD$ {{ '%.2f'|format(p.precio_venta.to_decimal()) }}</td>
+      <td class="text-end">RD$ {{ '%.4f'|format(p.costo_actual.to_decimal()) }}</td>
+      <td class="text-end fw-bold">{{ '%.2f'|format(p.existencia.to_decimal()) }}</td>
+      <td>{% if p.activo %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}</td>
+      <td class="text-end text-nowrap">
+        <a href="{{ url_for('inventario.kardex', id=p._id) }}" class="btn btn-sm btn-outline-info">Kardex</a>
+        <a href="{{ url_for('inventario.ajuste', id=p._id) }}" class="btn btn-sm btn-outline-warning">Ajuste</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

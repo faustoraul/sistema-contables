@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Cuentas por Pagar — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Cuentas por Pagar</h1>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select name="estado" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="pendientes" {% if filtros.estado == 'pendientes' %}selected{% endif %}>Pendientes</option>
+      <option value="vencidas" {% if filtros.estado == 'vencidas' %}selected{% endif %}>Vencidas</option>
+      <option value="pagadas" {% if filtros.estado == 'pagadas' %}selected{% endif %}>Pagadas</option>
+      <option value="todas" {% if filtros.estado == 'todas' %}selected{% endif %}>Todas</option>
+    </select>
+  </div>
+</form>
+<table class="table table-dark table-striped align-middle small">
+  <thead><tr><th>Proveedor</th><th>Compra</th><th>Vencimiento</th><th class="text-end">Monto Orig.</th><th class="text-end">Saldo Pend.</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for c in cxp_list %}
+    <tr>
+      <td>{{ c.proveedor_nombre }}</td>
+      <td><code>{{ c.compra_numero }}</code></td>
+      <td>{{ c.fecha_vencimiento.strftime('%Y-%m-%d') }}</td>
+      <td class="text-end">RD$ {{ '%.2f'|format(c.monto_original.to_decimal()) }}</td>
+      <td class="text-end fw-bold">RD$ {{ '%.2f'|format(c.saldo_pendiente.to_decimal()) }}</td>
+      <td>
+        {% if c.estado == 'pagada' %}<span class="badge bg-success">Pagada</span>
+        {% elif c.fecha_vencimiento < now %}<span class="badge bg-danger">Vencida</span>
+        {% else %}<span class="badge bg-warning text-dark">Pendiente</span>{% endif %}
+      </td>
+      <td class="text-end"><a href="{{ url_for('pagos.detalle', id=c._id) }}" class="btn btn-sm btn-outline-light">Ver / Pagar</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-secondary">No hay cuentas por pagar.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

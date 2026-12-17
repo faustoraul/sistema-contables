@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Pago: {{ cxp.compra_numero }} — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Gestión de Pago: <code>{{ cxp.compra_numero }}</code></h1>
+  <a href="{{ url_for('pagos.list_') }}" class="btn btn-sm btn-outline-light">Volver</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card bg-black border-secondary">
+      <div class="card-body">
+        <h2 class="h5">Información</h2>
+        <p class="mb-1"><strong>Proveedor:</strong> {{ proveedor.nombre }}</p>
+        <p class="mb-1"><strong>Monto Original:</strong> RD$ {{ '%.2f'|format(cxp.monto_original.to_decimal()) }}</p>
+        <p class="mb-1"><strong>Saldo Pendiente:</strong> <span class="text-warning fw-bold">RD$ {{ '%.2f'|format(cxp.saldo_pendiente.to_decimal()) }}</span></p>
+        <p class="mb-0"><strong>Vencimiento:</strong> {{ cxp.fecha_vencimiento.strftime('%Y-%m-%d') }}</p>
+      </div>
+    </div>
+  </div>
+  
+  {% if cxp.estado != 'pagada' %}
+  <div class="col-md-6">
+    <div class="card bg-black border-secondary border-warning">
+      <div class="card-body">
+        <h2 class="h5 text-warning">Registrar Pago</h2>
+        <form method="post" action="{{ url_for('pagos.pagar', id=cxp._id) }}" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-2">
+            {{ form.monto.label(class="form-label small") }}
+            {{ form.monto(class="form-control form-control-sm text-end", step="0.01") }}
+          </div>
+          <div class="mb-2">
+            {{ form.medio.label(class="form-label small") }}
+            {{ form.medio(class="form-select form-select-sm") }}
+          </div>
+          <div class="mb-2">
+            {{ form.nota.label(class="form-label small") }}
+            {{ form.nota(class="form-control form-control-sm") }}
+          </div>
+          <button type="submit" class="btn btn-sm btn-danger w-100 fw-bold">Registrar Pago</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<h2 class="h5 mt-4">Historial de Pagos</h2>
+<table class="table table-dark table-sm small">
+  <thead><tr><th>Fecha</th><th>Comprobante</th><th class="text-end">Monto</th><th>Nota</th></tr></thead>
+  <tbody>
+  {% for p in cxp.pagos %}
+    <tr>
+      <td>{{ p.fecha.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td><code>{{ p.comprobante }}</code></td>
+      <td class="text-end">RD$ {{ '%.2f'|format(p.monto.to_decimal()) }}</td>
+      <td class="text-secondary">{{ p.nota or '—' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-center text-secondary">Sin pagos registrados.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

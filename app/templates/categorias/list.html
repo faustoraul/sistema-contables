@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Categorías — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Categorías</h1>
+  <a href="{{ url_for('categorias.nueva') }}" class="btn btn-sm btn-primary">Nueva categoría</a>
+</div>
+<table class="table table-dark table-striped align-middle small">
+  <thead><tr><th>Nombre</th><th>Impuesto Asociado</th></tr></thead>
+  <tbody>
+  {% for c in categorias %}
+    <tr>
+      <td>{{ c.nombre }}</td>
+      <td>{{ impuestos[c.impuesto_id].nombre if c.impuesto_id in impuestos else '—' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="2" class="text-center text-secondary">Sin categorías.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

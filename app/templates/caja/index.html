@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Caja — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Control de Caja</h1>
+
+{% if turno %}
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card bg-dark border-success">
+        <div class="card-header bg-success text-white fw-bold">CAJA ABIERTA</div>
+        <div class="card-body">
+          <p class="mb-1"><strong>Apertura:</strong> {{ turno.fecha_apertura.strftime('%Y-%m-%d %H:%M') }}</p>
+          <p class="mb-1"><strong>Fondo Inicial:</strong> RD$ {{ '%.2f'|format(turno.fondo_inicial.to_decimal()) }}</p>
+          <p class="mb-0"><strong>Efectivo Esperado:</strong> RD$ {{ '%.2f'|format(turno.efectivo_esperado.to_decimal()) }}</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="card bg-black border-warning">
+        <div class="card-body">
+          <h2 class="h6 text-warning">Realizar Cierre de Caja</h2>
+          <form method="post" action="{{ url_for('caja.cerrar') }}">
+            {{ form_cierre.hidden_tag() }}
+            <div class="mb-2">
+              {{ form_cierre.efectivo_contado.label(class="form-label small") }}
+              {{ form_cierre.efectivo_contado(class="form-control form-control-sm text-end fw-bold") }}
+            </div>
+            <div class="mb-2">
+              {{ form_cierre.notas.label(class="form-label small") }}
+              {{ form_cierre.notas(class="form-control form-control-sm") }}
+            </div>
+            <button type="submit" class="btn btn-sm btn-danger w-100 fw-bold">CERRAR CAJA</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="row justify-content-center mb-4">
+    <div class="col-md-6">
+      <div class="card bg-black border-secondary">
+        <div class="card-body text-center">
+          <h2 class="h5 mb-3">Aperturar Caja</h2>
+          <form method="post" action="{{ url_for('caja.abrir') }}">
+            {{ form_apertura.hidden_tag() }}
+            <div class="mb-2 text-start">
+              {{ form_apertura.fondo_inicial.label(class="form-label small") }}
+              {{ form_apertura.fondo_inicial(class="form-control text-end") }}
+            </div>
+            <div class="mb-3 text-start">
+              {{ form_apertura.notas.label(class="form-label small") }}
+              {{ form_apertura.notas(class="form-control") }}
+            </div>
+            <button type="submit" class="btn btn-success w-100 fw-bold">ABRIR CAJA</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<h2 class="h5 mt-5">Historial de Turnos</h2>
+<table class="table table-dark table-sm small align-middle">
+  <thead><tr><th>Apertura</th><th>Cierre</th><th class="text-end">Fondo Ini.</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for t in historial %}
+    <tr>
+      <td>{{ t.fecha_apertura.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{{ t.fecha_cierre.strftime('%Y-%m-%d %H:%M') if t.fecha_cierre else '—' }}</td>
+      <td class="text-end">{{ '%.2f'|format(t.fondo_inicial.to_decimal()) }}</td>
+      <td class="text-end">{{ '%.2f'|format(t.efectivo_esperado.to_decimal()) }}</td>
+      <td class="text-end">{{ '%.2f'|format(t.efectivo_contado.to_decimal()) if t.efectivo_contado else '—' }}</td>
+      <td class="text-end {% if t.diferencia and t.diferencia.to_decimal() != 0 %}text-danger fw-bold{% endif %}">
+        {{ '%.2f'|format(t.diferencia.to_decimal()) if t.diferencia else '—' }}
+      </td>
+      <td>
+        {% if t.estado == 'abierto' %}<span class="badge bg-success">Abierto</span>
+        {% else %}<span class="badge bg-secondary">Cerrado</span>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-secondary">Sin historial.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

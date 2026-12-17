@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Estado de Resultados — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Estado de Resultados</h1>
+  <button class="btn btn-sm btn-outline-light" onclick="window.print()">Imprimir</button>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-3"><input type="date" name="desde" class="form-control form-control-sm" value="{{ filtros.desde }}"></div>
+  <div class="col-md-3"><input type="date" name="hasta" class="form-control form-control-sm" value="{{ filtros.hasta }}"></div>
+  <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Generar</button></div>
+</form>
+
+{% if data %}
+  <div class="card bg-black border-secondary">
+    <div class="card-body">
+      <p class="text-center text-secondary small mb-4">
+        Del {{ data.desde.strftime('%d/%m/%Y') }} al {{ data.hasta.strftime('%d/%m/%Y') }}
+      </p>
+
+      <h5 class="text-info border-bottom border-secondary pb-2">INGRESOS</h5>
+      <table class="table table-sm table-borderless text-light mb-4">
+        {% for item in data.ingresos %}
+        <tr>
+          <td>{{ item.cuenta.codigo }} - {{ item.cuenta.nombre }}</td>
+          <td class="text-end">RD$ {{ item.saldo | money }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="fw-bold border-top border-secondary">
+          <td class="text-end">Total Ingresos:</td>
+          <td class="text-end text-success">RD$ {{ data.total_ingresos | money }}</td>
+        </tr>
+      </table>
+
+      <h5 class="text-warning border-bottom border-secondary pb-2">COSTOS</h5>
+      <table class="table table-sm table-borderless text-light mb-4">
+        {% for item in data.costos %}
+        <tr>
+          <td>{{ item.cuenta.codigo }} - {{ item.cuenta.nombre }}</td>
+          <td class="text-end">RD$ {{ item.saldo | money }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="fw-bold border-top border-secondary">
+          <td class="text-end">Total Costos:</td>
+          <td class="text-end text-danger">RD$ {{ data.total_costos | money }}</td>
+        </tr>
+      </table>
+
+      <h5 class="text-danger border-bottom border-secondary pb-2">GASTOS</h5>
+      <table class="table table-sm table-borderless text-light mb-4">
+        {% for item in data.gastos %}
+        <tr>
+          <td>{{ item.cuenta.codigo }} - {{ item.cuenta.nombre }}</td>
+          <td class="text-end">RD$ {{ item.saldo | money }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="fw-bold border-top border-secondary">
+          <td class="text-end">Total Gastos:</td>
+          <td class="text-end text-danger">RD$ {{ data.total_gastos | money }}</td>
+        </tr>
+      </table>
+
+      <div class="row mt-4">
+        <div class="col-md-6 offset-md-6">
+          <table class="table table-sm table-borderless text-light">
+            <tr>
+              <td class="fw-bold">Utilidad Bruta:</td>
+              <td class="text-end fw-bold">RD$ {{ data.utilidad_bruta | money }}</td>
+            </tr>
+            <tr class="border-top border-secondary">
+              <td class="fw-bold fs-5">Utilidad / Pérdida Neta:</td>
+              <td class="text-end fw-bold fs-5 {% if data.utilidad_neta >= 0 %}text-success{% else %}text-danger{% endif %}">
+                RD$ {{ data.utilidad_neta | money }}
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

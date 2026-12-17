@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Nuevo producto' if modo == 'crear' else 'Editar producto' }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ 'Nuevo producto' if modo == 'crear' else 'Editar producto' }}</h1>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-md-4">
+      {{ form.sku.label(class="form-label") }}{{ form.sku(class="form-control") }}
+    </div>
+    <div class="col-md-8">
+      {{ form.nombre.label(class="form-label") }}{{ form.nombre(class="form-control") }}
+    </div>
+    <div class="col-md-6">
+      {{ form.categoria_id.label(class="form-label") }}{{ form.categoria_id(class="form-select") }}
+    </div>
+    <div class="col-md-6">
+      {{ form.codigo_barras.label(class="form-label") }}{{ form.codigo_barras(class="form-control") }}
+    </div>
+    <div class="col-md-3">
+      {{ form.precio_venta.label(class="form-label") }}{{ form.precio_venta(class="form-control text-end") }}
+    </div>
+    <div class="col-md-3">
+      {{ form.costo.label(class="form-label") }}{{ form.costo(class="form-control text-end") }}
+    </div>
+    <div class="col-md-3">
+      {{ form.existencia.label(class="form-label") }}{{ form.existencia(class="form-control text-end") }}
+    </div>
+    <div class="col-md-3">
+      {{ form.minimo.label(class="form-label") }}{{ form.minimo(class="form-control text-end") }}
+    </div>
+  </div>
+  <div class="mt-4">
+    {{ form.submit(class="btn btn-primary") }}
+    <a href="{{ url_for('productos.list_') }}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

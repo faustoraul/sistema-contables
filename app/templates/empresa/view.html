@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Empresa — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Empresa</h1>
+  <a href="{{ url_for('empresa.edit') }}" class="btn btn-sm btn-outline-light">Editar</a>
+</div>
+
+{% if empresa %}
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="card bg-black border-secondary h-100">
+      <div class="card-body">
+        <h2 class="h5">{{ empresa.nombre }}</h2>
+        <p class="mb-1 text-secondary">RNC: <span class="text-light">{{ empresa.rnc }}</span></p>
+        <p class="mb-1 text-secondary">Dirección: <span class="text-light">{{ empresa.direccion or '—' }}</span></p>
+        <p class="mb-1 text-secondary">Teléfono: <span class="text-light">{{ empresa.telefono or '—' }}</span></p>
+        <p class="mb-1 text-secondary">Correo: <span class="text-light">{{ empresa.email }}</span></p>
+        <p class="mb-0 text-secondary">Moneda: <span class="text-light">{{ empresa.moneda }}</span>
+          · Zona horaria: <span class="text-light">{{ empresa.zona_horaria }}</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-black border-secondary h-100 text-center">
+      <div class="card-body">
+        {% if empresa.logo_path %}
+          <img src="{{ url_for('empresa.logo') }}" alt="Logo" class="img-fluid rounded mb-2" style="max-height:120px;">
+        {% else %}
+          <p class="text-secondary small">Sin logo</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning">Aún no hay configuración de empresa. <a href="{{ url_for('empresa.edit') }}" class="alert-link">Configurar ahora</a>.</div>
+{% endif %}
+
+<h2 class="h5 mt-4">Impuestos</h2>
+<div class="d-flex justify-content-between mb-2">
+  <p class="text-secondary small mb-0">Catálogo vigente de ITBIS y exenciones.</p>
+  <a href="{{ url_for('empresa.impuestos_list') }}" class="btn btn-sm btn-outline-light">Gestionar impuestos</a>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Nueva cuenta' if modo == 'crear' else 'Editar cuenta' }} — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ 'Nueva cuenta' if modo == 'crear' else 'Editar cuenta' }}</h1>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    {% if modo == 'crear' %}
+      <div class="col-md-3">
+        {{ form.codigo.label(class="form-label") }}{{ form.codigo(class="form-control") }}
+        {% for e in form.codigo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    {% else %}
+      <div class="col-md-3">
+        <label class="form-label">Código</label>
+        <input class="form-control" value="{{ cuenta.codigo }}" disabled>
+      </div>
+    {% endif %}
+
+    <div class="col-md-6">
+      {{ form.nombre.label(class="form-label") }}{{ form.nombre(class="form-control") }}
+      {% for e in form.nombre.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    {% if modo == 'crear' %}
+      <div class="col-md-3">
+        {{ form.tipo.label(class="form-label") }}{{ form.tipo(class="form-select") }}
+        {% for e in form.tipo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="col-md-3">
+      {{ form.naturaleza.label(class="form-label") }}{{ form.naturaleza(class="form-select") }}
+      {% for e in form.naturaleza.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+
+    {% if modo == 'crear' %}
+      <div class="col-md-3">
+        {{ form.padre_codigo.label(class="form-label") }}{{ form.padre_codigo(class="form-control") }}
+        <p class="form-text text-secondary">Si tiene padre, el código debe empezar por el código del padre.</p>
+        {% for e in form.padre_codigo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="mt-3">
+    {{ form.submit(class="btn btn-primary") }}
+    <a href="{{ url_for('cuentas.list_') }}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

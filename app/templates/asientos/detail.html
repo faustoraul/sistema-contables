@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ asiento.numero }} — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Asiento <code>{{ asiento.numero }}</code></h1>
+  <a href="{{ url_for('asientos.list_') }}" class="btn btn-sm btn-outline-light">Volver</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-8">
+    <div class="card bg-black border-secondary">
+      <div class="card-body">
+        <p class="mb-1"><strong>Fecha:</strong> {{ asiento.fecha.strftime('%Y-%m-%d') }}</p>
+        <p class="mb-1"><strong>Descripción:</strong> {{ asiento.descripcion }}</p>
+        <p class="mb-1"><strong>Referencia:</strong> {{ asiento.referencia or '—' }}</p>
+        <p class="mb-1"><strong>Tipo:</strong> {{ asiento.tipo }}</p>
+        <p class="mb-0"><strong>Estado:</strong>
+          {% if asiento.estado == 'confirmado' %}<span class="badge bg-success">Confirmado</span>
+          {% else %}<span class="badge bg-secondary">Revertido</span>{% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+  {% if asiento.estado == 'confirmado' %}
+  <div class="col-md-4">
+    <div class="card bg-black border-secondary">
+      <div class="card-body">
+        <h2 class="h6">Revertir asiento</h2>
+        <form method="post" action="{{ url_for('asientos.revertir', asiento_id=asiento._id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <input type="text" name="motivo" class="form-control form-control-sm"
+                   placeholder="Motivo de la reversión" required maxlength="200">
+          </div>
+          <button class="btn btn-sm btn-warning w-100">Generar reversión</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<table class="table table-dark table-striped align-middle small">
+  <thead><tr><th>Cuenta</th><th>Concepto</th><th class="text-end">Debe</th><th class="text-end">Haber</th></tr></thead>
+  <tbody>
+  {% for l in asiento.lineas %}
+    <tr>
+      <td><code>{{ l.cuenta_codigo }}</code> — {{ l.cuenta_nombre }}</td>
+      <td>{{ l.descripcion or '—' }}</td>
+      <td class="text-end">RD$ {{ '%.2f'|format(l.debe.to_decimal()) }}</td>
+      <td class="text-end">RD$ {{ '%.2f'|format(l.haber.to_decimal()) }}</td>
+    </tr>
+  {% endfor %}
+    <tr class="fw-bold">
+      <td colspan="2">Totales</td>
+      <td class="text-end">RD$ {{ '%.2f'|format(asiento.total_debe.to_decimal()) }}</td>
+      <td class="text-end">RD$ {{ '%.2f'|format(asiento.total_haber.to_decimal()) }}</td>
+    </tr>
+  </tbody>
+</table>
+{% endblock %}

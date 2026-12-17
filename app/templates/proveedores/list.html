@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Proveedores — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Proveedores</h1>
+  <a href="{{ url_for('proveedores.nuevo') }}" class="btn btn-sm btn-primary">Nuevo proveedor</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Buscar por nombre o identificación" value="{{ filtros.q }}">
+  </div>
+  <div class="col-md-3">
+    <select name="estado" class="form-select form-select-sm">
+      <option value="todas" {% if filtros.estado == 'todas' %}selected{% endif %}>Todos</option>
+      <option value="activos" {% if filtros.estado == 'activos' %}selected{% endif %}>Solo Activos</option>
+      <option value="inactivos" {% if filtros.estado == 'inactivos' %}selected{% endif %}>Solo Inactivos</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-sm btn-outline-light w-100">Buscar</button>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-dark table-striped align-middle small">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>RNC</th>
+        <th>Contacto</th>
+        <th class="text-end">Saldo Actual</th>
+        <th>Estado</th>
+        <th class="text-end"></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in proveedores %}
+      <tr class="{% if not p.activo %}opacity-50{% endif %}">
+        <td><strong>{{ p.nombre }}</strong></td>
+        <td>{{ p.identificacion or '—' }}</td>
+        <td>
+          {% if p.telefono %}<div>{{ p.telefono }}</div>{% endif %}
+          {% if p.email %}<div class="text-secondary">{{ p.email }}</div>{% endif %}
+          {% if not p.telefono and not p.email %}—{% endif %}
+        </td>
+        <td class="text-end">RD$ {{ '%.2f'|format(p.saldo_actual.to_decimal()) }}</td>
+        <td>
+          {% if p.activo %}<span class="badge bg-success">Activo</span>
+          {% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}
+        </td>
+        <td class="text-end text-nowrap">
+          <a href="{{ url_for('proveedores.editar', id=p._id) }}" class="btn btn-sm btn-outline-light">Editar</a>
+          <form method="post" action="{{ url_for('proveedores.toggle', id=p._id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-warning">{{ 'Desactivar' if p.activo else 'Activar' }}</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-secondary">Sin proveedores registrados.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

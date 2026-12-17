@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Balance General — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Balance General</h1>
+  <button class="btn btn-sm btn-outline-light" onclick="window.print()">Imprimir</button>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-3"><input type="date" name="hasta" class="form-control form-control-sm" value="{{ filtros.hasta }}"></div>
+  <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">Generar</button></div>
+</form>
+
+{% if data %}
+  {% if not data.cuadrado %}
+    <div class="alert alert-danger">
+      <strong>¡Atención!</strong> El balance no cuadra (Activo ≠ Pasivo + Patrimonio). 
+      Diferencia: RD$ {{ (data.total_activos - data.total_pasivo_patrimonio) | money }}
+    </div>
+  {% else %}
+    <div class="alert alert-success">✓ Balance General cuadrado.</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card bg-black border-secondary h-100">
+        <div class="card-body">
+          <h5 class="text-info border-bottom border-secondary pb-2">ACTIVOS</h5>
+          <table class="table table-sm table-borderless text-light">
+            {% for item in data.activos %}
+            <tr>
+              <td>{{ item.cuenta.codigo }} - {{ item.cuenta.nombre }}</td>
+              <td class="text-end">RD$ {{ item.saldo | money }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="fw-bold border-top border-secondary fs-5">
+              <td class="text-end">Total Activos:</td>
+              <td class="text-end">RD$ {{ data.total_activos | money }}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card bg-black border-secondary h-100">
+        <div class="card-body">
+          <h5 class="text-warning border-bottom border-secondary pb-2">PASIVOS</h5>
+          <table class="table table-sm table-borderless text-light mb-4">
+            {% for item in data.pasivos %}
+            <tr>
+              <td>{{ item.cuenta.codigo }} - {{ item.cuenta.nombre }}</td>
+              <td class="text-end">RD$ {{ item.saldo | money }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="fw-bold border-top border-secondary">
+              <td class="text-end">Total Pasivos:</td>
+              <td class="text-end">RD$ {{ data.total_pasivos | money }}</td>
+            </tr>
+          </table>
+
+          <h5 class="text-success border-bottom border-secondary pb-2">PATRIMONIO</h5>
+          <table class="table table-sm table-borderless text-light mb-4">
+            {% for item in data.patrimonio %}
+            <tr>
+              <td>{{ item.cuenta.codigo }} - {{ item.cuenta.nombre }}</td>
+              <td class="text-end">RD$ {{ item.saldo | money }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="fw-bold border-top border-secondary">
+              <td class="text-end">Total Patrimonio:</td>
+              <td class="text-end">RD$ {{ data.total_patrimonio | money }}</td>
+            </tr>
+          </table>
+
+          <table class="table table-sm table-borderless text-light mt-3">
+            <tr class="fw-bold fs-5 border-top border-secondary">
+              <td class="text-end">Total Pasivo + Patrimonio:</td>
+              <td class="text-end">RD$ {{ data.total_pasivo_patrimonio | money }}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

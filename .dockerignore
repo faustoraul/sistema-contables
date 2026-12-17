@@ -1,0 +1,26 @@
+# Entorno virtual
+venv/
+.venv/
+
+# Variables de entorno locales
+.env
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Git
+.git/
+.gitignore
+
+# Logs y respaldos
+*.log
+*.bak
+
+# Instance (configuración local de Flask)
+instance/
+
+# VS Code
+.vscode/

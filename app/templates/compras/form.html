@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Nueva Compra — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Nueva Compra (Borrador)</h1>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3 mb-4">
+    <div class="col-md-5">{{ form.proveedor_id.label(class="form-label") }}{{ form.proveedor_id(class="form-select") }}</div>
+    <div class="col-md-3">{{ form.fecha.label(class="form-label") }}{{ form.fecha(class="form-control") }}</div>
+    <div class="col-md-2">{{ form.condicion_pago.label(class="form-label") }}{{ form.condicion_pago(class="form-select") }}</div>
+    <div class="col-md-2">{{ form.observaciones.label(class="form-label") }}{{ form.observaciones(class="form-control") }}</div>
+  </div>
+  <table class="table table-dark table-sm align-middle" id="tabla-lineas">
+    <thead><tr><th style="width: 50%">Producto</th><th style="width: 20%">Cantidad</th><th style="width: 20%">Costo Unit.</th><th style="width: 10%"></th></tr></thead>
+    <tbody id="lineas-body">
+      {% for linea in form.lineas %}
+      <tr class="linea-row">
+        <td>{{ linea.producto_id(class="form-select form-select-sm") }}</td>
+        <td>{{ linea.cantidad(class="form-control form-control-sm text-end", step="0.01") }}</td>
+        <td>{{ linea.costo_unitario(class="form-control form-control-sm text-end", step="0.01") }}</td>
+        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-linea">X</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="mb-4"><button type="button" class="btn btn-sm btn-outline-light" id="btn-add-linea">+ Añadir línea</button></div>
+  <button type="submit" class="btn btn-primary">Guardar Borrador</button>
+  <a href="{{ url_for('compras.list_') }}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+
+<template id="template-linea">
+  <tr class="linea-row">
+    <td>{{ form.lineas[0].producto_id(class="form-select form-select-sm") }}</td>
+    <td>{{ form.lineas[0].cantidad(class="form-control form-control-sm text-end", step="0.01") }}</td>
+    <td>{{ form.lineas[0].costo_unitario(class="form-control form-control-sm text-end", step="0.01") }}</td>
+    <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-linea">X</button></td>
+  </tr>
+</template>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addBtn = document.getElementById('btn-add-linea');
+    const tbody = document.getElementById('lineas-body');
+    const template = document.getElementById('template-linea').innerHTML;
+    addBtn.addEventListener('click', function() {
+        const count = tbody.querySelectorAll('.linea-row').length;
+        let newHtml = template.replace(/lineas-0-/g, `lineas-${count}-`);
+        const tr = document.createElement('tr');
+        tr.className = 'linea-row';
+        tr.innerHTML = newHtml;
+        tbody.appendChild(tr);
+    });
+    tbody.addEventListener('click', function(e) {
+        if(e.target.classList.contains('btn-remove-linea')) {
+            const rows = tbody.querySelectorAll('.linea-row');
+            if(rows.length > 1) e.target.closest('tr').remove();
+            else alert('Debe haber al menos una línea.');
+        }
+    });
+});
+</script>
+{% endblock %}

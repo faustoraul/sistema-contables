@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Balance de comprobación — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Balance de comprobación</h1>
+
+{% if error %}
+  <div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-3">
+    <label class="form-label small text-secondary">Desde</label>
+    <input type="date" name="desde" class="form-control form-control-sm" value="{{ filtros.desde }}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small text-secondary">Hasta</label>
+    <input type="date" name="hasta" class="form-control form-control-sm" value="{{ filtros.hasta }}">
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button class="btn btn-sm btn-outline-light w-100">Generar</button>
+  </div>
+</form>
+
+{% if data %}
+  {% if not data.cuadrado_final or not data.cuadrado_inicial or not data.cuadrado_movimientos %}
+    <div class="alert alert-danger small">
+      <strong>Descuadre detectado.</strong>
+      {% if not data.cuadrado_inicial %}Saldo inicial descuadrado.{% endif %}
+      {% if not data.cuadrado_movimientos %}Movimientos descuadrados.{% endif %}
+      {% if not data.cuadrado_final %}Saldos finales descuadrados.{% endif %}
+    </div>
+  {% else %}
+    <div class="alert alert-success small d-flex justify-content-between">
+      <span>✓ Balance cuadrado en todas sus secciones.</span>
+      <span class="text-muted">{{ data.resultados|length }} cuentas con actividad.</span>
+    </div>
+  {% endif %}
+
+  <div class="table-responsive">
+    <table class="table table-dark table-sm align-middle small">
+      <thead>
+        <tr class="text-center align-middle">
+          <th rowspan="2">Código</th>
+          <th rowspan="2">Nombre</th>
+          <th colspan="2" class="border-bottom">Saldo inicial</th>
+          <th colspan="2" class="border-bottom">Movimientos</th>
+          <th colspan="2" class="border-bottom">Saldo final</th>
+        </tr>
+        <tr class="text-end">
+          <th class="border-start">Deudor</th>
+          <th>Acreedor</th>
+          <th class="border-start">Debe</th>
+          <th>Haber</th>
+          <th class="border-start">Deudor</th>
+          <th>Acreedor</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in data.resultados %}
+        <tr>
+          <td><code>{{ r.cuenta.codigo }}</code></td>
+          <td>{{ r.cuenta.nombre }}</td>
+          <td class="text-end">{{ '%.2f'|format(r.inicial_deudor) if r.inicial_deudor else '' }}</td>
+          <td class="text-end">{{ '%.2f'|format(r.inicial_acreedor) if r.inicial_acreedor else '' }}</td>
+          <td class="text-end">{{ '%.2f'|format(r.debe) if r.debe else '' }}</td>
+          <td class="text-end">{{ '%.2f'|format(r.haber) if r.haber else '' }}</td>
+          <td class="text-end">{{ '%.2f'|format(r.final_deudor) if r.final_deudor else '' }}</td>
+          <td class="text-end">{{ '%.2f'|format(r.final_acreedor) if r.final_acreedor else '' }}</td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="8" class="text-center text-secondary">Sin cuentas con actividad en el rango.</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot class="fw-bold">
+        <tr>
+          <td colspan="2" class="text-end">Totales</td>
+          <td class="text-end border-start">{{ '%.2f'|format(data.totales.inicial_deudor) }}</td>
+          <td class="text-end">{{ '%.2f'|format(data.totales.inicial_acreedor) }}</td>
+          <td class="text-end border-start">{{ '%.2f'|format(data.totales.debe) }}</td>
+          <td class="text-end">{{ '%.2f'|format(data.totales.haber) }}</td>
+          <td class="text-end border-start">{{ '%.2f'|format(data.totales.final_deudor) }}</td>
+          <td class="text-end">{{ '%.2f'|format(data.totales.final_acreedor) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+﻿services:
+  mongo:
+    image: mongo:8.0
+    container_name: sistema-contable-mongo
+    hostname: mongo
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./scripts:/scripts:ro
+    networks:
+      - app-network
+    healthcheck:
+      test: >
+        echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) }" | mongosh --quiet
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sistema-contable-web
+    ports:
+      - "127.0.0.1:5001:5000"
+    volumes:
+      - ./migrations:/app/migrations:ro
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - APP_BASE_URL=${APP_BASE_URL}
+      - FLASK_APP=app:create_app
+      - FLASK_DEBUG=1
+      - FLASK_ENV=development
+      - MONGODB_URI=mongodb://mongo:27017/sistema_contable_db?directConnection=true
+      - MONGODB_DB=${MONGODB_DB}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - app-network
+
+volumes:
+  mongo-data:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge
+    

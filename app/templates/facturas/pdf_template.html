@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: sans-serif; font-size: 12px; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .table th, .table td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+        .table th { background-color: #f0f0f0; }
+        .text-end { text-align: right; }
+        .totals { width: 40%; float: right; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>{{ empresa.nombre if empresa else 'Empresa Demo' }}</h2>
+        <p>RNC: {{ empresa.rnc if empresa else '000-00000-0' }}<br>{{ empresa.direccion if empresa else '' }}</p>
+        <h3>FACTURA: {{ factura.numero }}</h3>
+        <p><strong>Cliente:</strong> {{ cliente.nombre }} | <strong>Fecha:</strong> {{ factura.fecha.strftime('%Y-%m-%d') }}</p>
+    </div>
+    <table class="table">
+        <thead><tr><th>Cant</th><th>Producto</th><th class="text-end">Precio</th><th class="text-end">Desc</th><th class="text-end">Base</th><th class="text-end">ITBIS</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        {% for l in factura.lineas %}
+            <tr>
+                <td>{{ '%.2f'|format(l.cantidad.to_decimal()) }}</td>
+                <td>{{ l.nombre }}</td>
+                <td class="text-end">{{ '%.2f'|format(l.precio_unitario.to_decimal()) }}</td>
+                <td class="text-end">{{ '%.2f'|format(l.descuento_pct.to_decimal()) }}%</td>
+                <td class="text-end">{{ '%.2f'|format(l.base.to_decimal()) }}</td>
+                <td class="text-end">{{ '%.2f'|format(l.itbis_monto.to_decimal()) }}</td>
+                <td class="text-end">{{ '%.2f'|format(l.total_linea.to_decimal()) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <div class="totals">
+        <p><strong>Subtotal:</strong> RD$ {{ '%.2f'|format(factura.subtotal.to_decimal()) }}</p>
+        <p><strong>Descuento:</strong> RD$ {{ '%.2f'|format(factura.descuento_total.to_decimal()) }}</p>
+        <p><strong>ITBIS:</strong> RD$ {{ '%.2f'|format(factura.itbis_total.to_decimal()) }}</p>
+        <h3>TOTAL: RD$ {{ '%.2f'|format(factura.total.to_decimal()) }}</h3>
+    </div>
+</body>
+</html>

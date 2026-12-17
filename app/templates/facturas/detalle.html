@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Factura {{ factura.numero }} — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Factura <code>{{ factura.numero }}</code></h1>
+  <div>
+    <a href="{{ url_for('facturas.pdf', id=factura._id) }}" target="_blank" class="btn btn-sm btn-danger">Ver PDF</a>
+    <a href="{{ url_for('facturas.list_') }}" class="btn btn-sm btn-outline-light">Volver</a>
+  </div>
+</div>
+
+{% if factura.estado == 'borrador' %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center border-warning">
+  <span>Esta factura es un <strong>borrador</strong>. Aún no afecta el inventario ni la contabilidad.</span>
+  <form method="post" action="{{ url_for('facturas.confirmar', id=factura._id) }}" class="m-0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-success fw-bold">✓ CONFIRMAR FACTURA</button>
+  </form>
+</div>
+{% elif factura.estado == 'confirmada' %}
+<div class="alert alert-success d-flex justify-content-between align-items-center border-success">
+  <span>Factura confirmada. El inventario y la contabilidad han sido actualizados.</span>
+  <a href="{{ url_for('asientos.detalle', asiento_id=factura.asiento_venta_id) }}" class="btn btn-sm btn-outline-success">Ver Asiento Contable</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="card bg-black border-secondary">
+      <div class="card-body">
+        <p class="mb-1"><strong>Cliente:</strong> {{ cliente.nombre }} ({{ cliente.identificacion or 'Sin RNC' }})</p>
+        <p class="mb-1"><strong>Fecha:</strong> {{ factura.fecha.strftime('%Y-%m-%d') }}</p>
+        <p class="mb-1"><strong>Condición de pago:</strong> {{ factura.condicion_pago|capitalize }}</p>
+        <p class="mb-1"><strong>Estado:</strong> 
+          {% if factura.estado == 'borrador' %}<span class="badge bg-warning text-dark">BORRADOR</span>
+          {% elif factura.estado == 'confirmada' %}<span class="badge bg-success">CONFIRMADA</span>
+          {% else %}<span class="badge bg-danger">ANULADA</span>{% endif %}
+        </p>
+        {% if factura.observaciones %}
+        <p class="mb-0 text-secondary"><strong>Obs:</strong> {{ factura.observaciones }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-dark table-sm small align-middle">
+    <thead>
+      <tr>
+        <th>Cant</th>
+        <th>Producto</th>
+        <th class="text-end">Precio</th>
+        <th class="text-end">Desc %</th>
+        <th class="text-end">Base</th>
+        <th class="text-end">ITBIS</th>
+        <th class="text-end">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for l in factura.lineas %}
+      <tr>
+        <td>{{ '%.2f'|format(l.cantidad.to_decimal()) }}</td>
+        <td>{{ l.sku }} - {{ l.nombre }}</td>
+        <td class="text-end">{{ '%.2f'|format(l.precio_unitario.to_decimal()) }}</td>
+        <td class="text-end">{{ '%.2f'|format(l.descuento_pct.to_decimal()) }}%</td>
+        <td class="text-end">{{ '%.2f'|format(l.base.to_decimal()) }}</td>
+        <td class="text-end">{{ '%.2f'|format(l.itbis_monto.to_decimal()) }}</td>
+        <td class="text-end fw-bold">{{ '%.2f'|format(l.total_linea.to_decimal()) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="row justify-content-end mt-3">
+  <div class="col-md-5 col-lg-4">
+    <ul class="list-group">
+      <li class="list-group-item bg-black text-light d-flex justify-content-between border-secondary">
+        <span>Subtotal:</span> <span>RD$ {{ '%.2f'|format(factura.subtotal.to_decimal()) }}</span>
+      </li>
+      <li class="list-group-item bg-black text-light d-flex justify-content-between border-secondary">
+        <span>Descuento:</span> <span>RD$ {{ '%.2f'|format(factura.descuento_total.to_decimal()) }}</span>
+      </li>
+      <li class="list-group-item bg-black text-light d-flex justify-content-between border-secondary">
+        <span>ITBIS:</span> <span>RD$ {{ '%.2f'|format(factura.itbis_total.to_decimal()) }}</span>
+      </li>
+      <li class="list-group-item bg-secondary text-white d-flex justify-content-between fw-bold fs-5">
+        <span>TOTAL:</span> <span>RD$ {{ '%.2f'|format(factura.total.to_decimal()) }}</span>
+      </li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Libro diario — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Libro diario</h1>
+  <a href="{{ url_for('diario.list_') }}" class="btn btn-sm btn-outline-light">Limpiar filtros</a>
+</div>
+
+{% if data.error %}
+  <div class="alert alert-danger">{{ data.error }}</div>
+{% endif %}
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-2">
+    <label class="form-label small text-secondary">Desde</label>
+    <input type="date" name="desde" class="form-control form-control-sm" value="{{ filtros.desde }}">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small text-secondary">Hasta</label>
+    <input type="date" name="hasta" class="form-control form-control-sm" value="{{ filtros.hasta }}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small text-secondary">Cuenta</label>
+    <select name="cuenta" class="form-select form-select-sm">
+      <option value="">— Todas —</option>
+      {% for c in cuentas %}
+        <option value="{{ c.codigo }}" {% if filtros.cuenta == c.codigo %}selected{% endif %}>{{ c.codigo }} — {{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small text-secondary">Referencia</label>
+    <input type="text" name="referencia" class="form-control form-control-sm" value="{{ filtros.referencia }}">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small text-secondary">Estado</label>
+    <select name="estado" class="form-select form-select-sm">
+      <option value="">— Ambos —</option>
+      <option value="confirmado" {% if filtros.estado == 'confirmado' %}selected{% endif %}>Confirmado</option>
+      <option value="revertido" {% if filtros.estado == 'revertido' %}selected{% endif %}>Revertido</option>
+    </select>
+  </div>
+  <div class="col-md-1 d-flex align-items-end">
+    <button class="btn btn-sm btn-outline-light w-100">Ver</button>
+  </div>
+</form>
+
+{% if data.truncado %}
+  <div class="alert alert-warning small">
+    Se alcanzó el límite de {{ data.limit }} movimientos. Refina los filtros para ver más.
+  </div>
+{% endif %}
+
+<div class="table-responsive">
+  <table class="table table-dark table-sm align-middle small">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Asiento</th>
+        <th>Descripción</th>
+        <th>Referencia</th>
+        <th>Cuenta</th>
+        <th>Concepto</th>
+        <th class="text-end">Debe</th>
+        <th class="text-end">Haber</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for m in data.movimientos %}
+      <tr class="{% if m.estado == 'revertido' %}opacity-75{% endif %}">
+        <td class="text-nowrap">{{ m.fecha.strftime('%Y-%m-%d') }}</td>
+        <td><a href="{{ url_for('asientos.detalle', asiento_id=m.asiento_id) }}" class="link-light"><code>{{ m.numero }}</code></a></td>
+        <td class="text-truncate" style="max-width:260px;" title="{{ m.descripcion }}">{{ m.descripcion }}</td>
+        <td class="text-secondary">{{ m.referencia or '—' }}</td>
+        <td class="text-nowrap"><code>{{ m.cuenta_codigo }}</code> — {{ m.cuenta_nombre }}</td>
+        <td class="text-truncate" style="max-width:220px;" title="{{ m.concepto }}">{{ m.concepto or '—' }}</td>
+        <td class="text-end">{{ 'RD$ %.2f'|format(m.debe) if m.debe else '' }}</td>
+        <td class="text-end">{{ 'RD$ %.2f'|format(m.haber) if m.haber else '' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-center text-secondary">Sin movimientos en el rango seleccionado.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if data.movimientos %}
+    <tfoot>
+      <tr class="fw-bold">
+        <td colspan="6" class="text-end">Totales</td>
+        <td class="text-end">RD$ {{ '%.2f'|format(data.total_debe) }}</td>
+        <td class="text-end">RD$ {{ '%.2f'|format(data.total_haber) }}</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="text-end small {% if data.cuadrado %}text-success{% else %}text-danger{% endif %}">
+          {% if data.cuadrado %}✓ Diario cuadrado{% else %}✗ Diario descuadrado — revisa filtros o datos{% endif %}
+        </td>
+      </tr>
+    </tfoot>
+    {% endif %}
+  </table>
+</div>
+
+<p class="text-secondary small mt-3">
+  Vista de solo lectura. Se listan las líneas de todos los asientos confirmados y revertidos.
+  El estado del asiento se muestra atenuado cuando está revertido.
+</p>
+{% endblock %}

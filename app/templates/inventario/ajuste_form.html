@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Ajuste de Inventario — {{ producto.nombre }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Ajuste de Inventario: <small class="text-secondary">{{ producto.sku }} - {{ producto.nombre }}</small></h1>
+<div class="alert alert-info">
+  Stock Actual: <strong>{{ '%.2f'|format(producto.existencia.to_decimal()) }}</strong>
+</div>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-md-4">
+      {{ form.tipo.label(class="form-label") }}{{ form.tipo(class="form-select") }}
+    </div>
+    <div class="col-md-4">
+      {{ form.cantidad.label(class="form-label") }}{{ form.cantidad(class="form-control text-end") }}
+    </div>
+    <div class="col-md-4">
+      {{ form.costo_unitario.label(class="form-label") }}{{ form.costo_unitario(class="form-control text-end") }}
+    </div>
+    <div class="col-12">
+      {{ form.referencia.label(class="form-label") }}{{ form.referencia(class="form-control", placeholder="Ej: Merma, conteo físico...") }}
+    </div>
+  </div>
+  <div class="mt-4">
+    {{ form.submit(class="btn btn-warning") }}
+    <a href="{{ url_for('productos.list_') }}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

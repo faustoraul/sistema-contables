@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Punto de Venta — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Punto de Venta</h1>
+  <span class="badge bg-success fs-6">Caja Abierta: {{ turno.fecha_apertura.strftime('%H:%M') }}</span>
+</div>
+
+<!-- Ocultamos el token CSRF aquí para que el JS lo lea -->
+<input type="hidden" id="csrf_token" value="{{ csrf_token() }}">
+
+<div class="row g-3">
+  <!-- Buscador y Resultados -->
+  <div class="col-md-7">
+    <div class="input-group mb-3">
+      <span class="input-group-text bg-dark text-light">Buscar (SKU/Nombre)</span>
+      <input type="text" id="buscador" class="form-control" placeholder="Escribe al menos 2 letras..." autocomplete="off" autofocus>
+    </div>
+    
+    <div id="resultados-busqueda" class="list-group mb-3" style="max-height: 300px; overflow-y: auto;">
+      <!-- Aquí se inyectan los productos vía JS -->
+    </div>
+  </div>
+
+  <!-- Carrito de Venta -->
+  <div class="col-md-5">
+    <div class="card bg-black border-secondary">
+      <div class="card-header bg-secondary text-white fw-bold">Carrito de Compra</div>
+      <ul class="list-group list-group-flush" id="carrito-lista">
+        <!-- Filas del carrito -->
+      </ul>
+      <div class="card-footer text-end bg-black">
+        <h4 class="mb-0">Total: <span id="total-venta" class="text-success">RD$ 0.00</span></h4>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-6">
+    <label class="form-label">Cliente</label>
+    <select id="cliente-select" class="form-select">
+    {% for val, label in form.cliente_id.choices %}
+    <option value="{{ val }}">{{ label }}</option>
+    {% endfor %}
+</select>
+  </div>
+  <div class="col-md-6 d-flex align-items-end justify-content-end">
+    <button type="button" class="btn btn-success btn-lg fw-bold px-5" id="btn-cobrar">COBRAR</button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='pos.js') }}"></script>
+{% endblock %}

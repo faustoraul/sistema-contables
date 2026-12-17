@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Libro mayor — Sistema Contable{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Libro mayor</h1>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5">
+    <select name="cuenta" class="form-select form-select-sm" required>
+      <option value="">— Selecciona —</option>
+      {% for c in cuentas %}
+        <option value="{{ c.codigo }}" {% if filtros.cuenta == c.codigo %}selected{% endif %}>{{ c.codigo }} — {{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><input type="date" name="desde" class="form-control form-control-sm" value="{{ filtros.desde }}"></div>
+  <div class="col-md-2"><input type="date" name="hasta" class="form-control form-control-sm" value="{{ filtros.hasta }}"></div>
+  <div class="col-md-3"><button class="btn btn-sm btn-outline-light w-100">Ver mayor</button></div>
+</form>
+{% if data %}
+  <h2 class="h5"><code>{{ data.cuenta.codigo }}</code> — {{ data.cuenta.nombre }}</h2>
+  <table class="table table-dark table-sm small">
+    <thead><tr><th>Fecha</th><th>Asiento</th><th>Concepto</th><th class="text-end">Debe</th><th class="text-end">Haber</th><th class="text-end">Saldo</th></tr></thead>
+    <tbody>
+      <tr class="fw-bold"><td colspan="5" class="text-end">Saldo inicial</td><td class="text-end">{{ '%.2f'|format(data.saldo_inicial) }}</td></tr>
+      {% for m in data.movimientos %}
+        <tr>
+          <td>{{ m.fecha.strftime('%Y-%m-%d') }}</td>
+          <td><code>{{ m.numero }}</code></td>
+          <td>{{ m.concepto or m.descripcion }}</td>
+          <td class="text-end">{{ '%.2f'|format(m.debe) if m.debe else '' }}</td>
+          <td class="text-end">{{ '%.2f'|format(m.haber) if m.haber else '' }}</td>
+          <td class="text-end">{{ '%.2f'|format(m.saldo) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot class="fw-bold">
+      <tr><td colspan="5" class="text-end">Saldo final</td><td class="text-end">{{ '%.2f'|format(data.saldo_final) }}</td></tr>
+    </tfoot>
+  </table>
+{% endif %}
+{% endblock %}

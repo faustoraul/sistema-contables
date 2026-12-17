@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Gastos — Sistema Contable{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Gastos Operativos</h1>
+  <a href="{{ url_for('gastos.nuevo') }}" class="btn btn-sm btn-primary">Registrar Gasto</a>
+</div>
+
+<table class="table table-dark table-striped align-middle small">
+  <thead>
+    <tr>
+      <th>Comprobante</th>
+      <th>Fecha</th>
+      <th>Concepto</th>
+      <th>Cuenta</th>
+      <th>Medio</th>
+      <th class="text-end">Monto</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for g in gastos %}
+    <tr>
+      <td><code>{{ g.numero }}</code></td>
+      <td>{{ g.fecha.strftime('%Y-%m-%d') }}</td>
+      <td>{{ g.concepto }}</td>
+      <td>{{ g.cuenta_gasto_codigo }} - {{ g.cuenta_gasto_nombre }}</td>
+      <td>{{ g.medio_pago|capitalize }}</td>
+      <td class="text-end fw-bold">RD$ {{ '%.2f'|format(g.monto.to_decimal()) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-secondary">No hay gastos registrados.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

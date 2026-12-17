@@ -65,7 +65,9 @@ def test_dashboard_requires_login(client):
 def test_dashboard_after_login(logged_client):
     r = logged_client.get("/dashboard")
     assert r.status_code == 200
-    assert b"Bienvenido" in r.data
+    # El dashboard actual (Fase 24) es el Panel de Control con KPIs y gráfico.
+    # Verificamos un texto que sí está presente en esa plantilla.
+    assert b"Panel de Control" in r.data
 
 
 def test_logout_clears_session(logged_client):

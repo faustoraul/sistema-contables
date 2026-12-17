@@ -112,3 +112,19 @@ Responsable: Administrador
   ```powershell
   pip install pip-audit
   pip-audit -r requirements.txt
+
+### 17. Auditoría de dependencias
+- `pip-audit -r requirements.txt` ejecutado el 2026-12-17.
+- Hallazgos iniciales: 15 vulnerabilidades en 4 paquetes.
+- Versiones actualizadas en `requirements.txt`:
+  - python-dotenv 1.2.1 → 1.2.2
+  - pymongo 4.15.3 → 4.18.3
+  - dnspython 2.7.0 → 2.9.2
+  - WeasyPrint 67.0 → 70.0
+- Resultado final de `pip-audit`: **No known vulnerabilities found**.
+
+### 18. Secretos en Git (verificación manual)
+- `git ls-files .env` → vacío (no está versionado).
+- `.env.example` solo contiene marcadores genéricos.
+- `git grep` de palabras clave no encuentra valores reales en el código versionado.
+- Gitleaks no está instalado; la verificación manual cubre el control.
